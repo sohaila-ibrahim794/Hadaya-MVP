@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hedaya — Gift Card Platform for MENA Businesses</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #0d0d0f;
+  --bg2: #141416;
+  --bg3: #1a1a1d;
+  --bg4: #202024;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0efe8;
+  --text2: #9a9890;
+  --text3: #5a5856;
+  --accent: #c9f03d;
+  --accent2: #a8cc28;
+  --accent-dim: rgba(201,240,61,0.12);
+  --accent-dim2: rgba(201,240,61,0.06);
+  --purple: #8b7cf8;
+  --purple-dim: rgba(139,124,248,0.12);
+  --teal: #34d4a0;
+  --teal-dim: rgba(52,212,160,0.1);
+  --red: #f04d4d;
+  --red-dim: rgba(240,77,77,0.1);
+  --amber: #f0a43d;
+  --amber-dim: rgba(240,164,61,0.1);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 18px;
+  --fn: 'Inter', sans-serif;
+  --fd: 'Syne', sans-serif;
+  --sidebar-w: 220px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 14px; }
+body { font-family: var(--fn); background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+/* UTILS */
+.hidden { display: none !important; }
+.accent { color: var(--accent); }
+.muted { color: var(--text2); }
+.dim { color: var(--text3); }
+.mono { font-family: 'Courier New', monospace; letter-spacing: 0.05em; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 500; }
+.pill-green { background: rgba(52,212,160,0.12); color: var(--teal); }
+.pill-red { background: var(--red-dim); color: var(--red); }
+.pill-amber { background: var(--amber-dim); color: var(--amber); }
+.pill-purple { background: var(--purple-dim); color: var(--purple); }
+.pill-accent { background: var(--accent-dim); color: var(--accent); }
+
+/* LAYOUT */
+.app { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w); min-width: var(--sidebar-w);
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; height: 100vh;
+  z-index: 50;
+}
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-mark { display: flex; align-items: center; gap: 10px; }
+.logo-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--accent); display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0;
+}
+.logo-icon svg { width: 18px; height: 18px; }
+.logo-name { font-family: var(--fd); font-size: 18px; font-weight: 700; color: var(--text); }
+.logo-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+.sidebar-biz {
+  margin: 12px 12px 0;
+  background: var(--bg3); border-radius: var(--radius-sm);
+  padding: 10px 12px; cursor: pointer;
+  border: 1px solid var(--border);
+}
+.biz-name { font-size: 13px; font-weight: 500; }
+.biz-plan { font-size: 10px; color: var(--text3); margin-top: 2px; display: flex; align-items: center; gap: 4px; }
+.biz-plan::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--teal); display: inline-block; }
+
+.sidebar-nav { flex: 1; padding: 12px; overflow-y: auto; }
+.nav-section-label { font-size: 10px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; padding: 8px 8px 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: var(--radius-sm);
+  font-size: 13px; color: var(--text2); cursor: pointer;
+  transition: all 0.15s; margin-bottom: 1px;
+  border: 1px solid transparent;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active {
+  background: var(--accent-dim); color: var(--accent);
+  border-color: rgba(201,240,61,0.15);
+}
+.nav-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+.nav-badge { margin-left: auto; font-size: 10px; background: var(--red); color: #fff; border-radius: 10px; padding: 1px 6px; }
+
+.sidebar-footer { padding: 12px; border-top: 1px solid var(--border); }
+.sidebar-footer .nav-item { font-size: 12px; }
+
+/* MAIN */
+.main { margin-left: var(--sidebar-w); flex: 1; min-height: 100vh; }
+
+/* TOPBAR */
+.topbar {
+  height: 56px; display: flex; align-items: center;
+  padding: 0 24px; border-bottom: 1px solid var(--border);
+  background: var(--bg); position: sticky; top: 0; z-index: 40;
+  gap: 12px;
+}
+.topbar-title { font-family: var(--fd); font-size: 16px; font-weight: 600; flex: 1; }
+.topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 16px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 500; cursor: pointer;
+  border: none; font-family: var(--fn); transition: all 0.15s;
+}
+.btn-primary { background: var(--accent); color: #0d0d0f; }
+.btn-primary:hover { background: var(--accent2); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+.btn-ghost:hover { background: var(--bg3); color: var(--text); }
+.btn-danger { background: var(--red-dim); color: var(--red); border: 1px solid rgba(240,77,77,0.2); }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* PAGE CONTENT */
+.page { padding: 24px; display: none; }
+.page.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+}
+.card-sm { padding: 14px 16px; }
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+/* STAT CARDS */
+.stat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+.stat-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 8px; }
+.stat-val { font-size: 26px; font-weight: 600; font-family: var(--fd); line-height: 1; }
+.stat-delta { font-size: 11px; margin-top: 6px; }
+.stat-delta.up { color: var(--teal); }
+.stat-delta.down { color: var(--red); }
+
+/* SECTION HEADER */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.section-title { font-family: var(--fd); font-size: 15px; font-weight: 600; }
+
+/* TABLE */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead th { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+tbody td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--bg3); }
+
+/* FORM */
+.form-group { margin-bottom: 18px; }
+.form-label { font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; display: block; }
+.form-hint { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.form-input {
+  width: 100%; padding: 10px 14px; border-radius: var(--radius-sm);
+  background: var(--bg3); border: 1px solid var(--border2);
+  color: var(--text); font-size: 13px; font-family: var(--fn);
+  outline: none; transition: border-color 0.15s;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--text3); }
+select.form-input { cursor: pointer; }
+textarea.form-input { resize: vertical; min-height: 80px; }
+
+/* COLOR PICKER ROW */
+.color-swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatch {
+  width: 30px; height: 30px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: all 0.15s;
+}
+.swatch.selected { border-color: #fff; transform: scale(1.15); }
+
+/* STEPS */
+.steps { display: flex; align-items: center; gap: 0; margin-bottom: 28px; }
+.step-item { display: flex; align-items: center; gap: 8px; }
+.step-num {
+  width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: var(--text3); flex-shrink: 0;
+}
+.step-num.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+.step-num.done { border-color: var(--teal); background: var(--teal-dim); color: var(--teal); }
+.step-label { font-size: 12px; color: var(--text3); }
+.step-label.active { color: var(--text); font-weight: 500; }
+.step-connector { flex: 1; height: 1px; background: var(--border); margin: 0 10px; max-width: 50px; }
+
+/* GIFT CARD PREVIEW */
+.gc-preview {
+  border-radius: 16px; padding: 24px; position: relative; overflow: hidden;
+  min-height: 180px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.gc-preview-brand { font-size: 11px; font-weight: 600; opacity: 0.7; letter-spacing: 0.05em; text-transform: uppercase; }
+.gc-preview-name { font-size: 20px; font-weight: 700; margin-top: 6px; line-height: 1.2; }
+.gc-preview-amount { font-size: 36px; font-weight: 700; font-family: var(--fd); }
+.gc-preview-code { font-family: 'Courier New', monospace; font-size: 13px; letter-spacing: 0.12em; opacity: 0.6; }
+.gc-preview-msg { font-size: 12px; opacity: 0.7; margin-top: 4px; font-style: italic; }
+.gc-preview-validity { font-size: 11px; opacity: 0.5; }
+.gc-preview .deco {
+  position: absolute; right: -20px; top: -20px;
+  width: 140px; height: 140px; border-radius: 50%;
+  background: rgba(255,255,255,0.05);
+}
+.gc-preview .deco2 {
+  position: absolute; right: 30px; bottom: -30px;
+  width: 100px; height: 100px; border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+}
+
+/* TABS */
+.tabs { display: flex; gap: 2px; background: var(--bg3); border-radius: var(--radius-sm); padding: 4px; margin-bottom: 20px; }
+.tab { flex: 1; text-align: center; padding: 8px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text3); cursor: pointer; transition: all 0.15s; }
+.tab.active { background: var(--bg2); color: var(--text); }
+
+/* CHART BARS */
+.chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 80px; }
+.bar { flex: 1; background: var(--accent-dim2); border-radius: 3px 3px 0 0; border: 1px solid var(--border); transition: all 0.2s; min-height: 4px; }
+.bar.highlight { background: var(--accent-dim); border-color: rgba(201,240,61,0.3); }
+.bar:hover { background: var(--accent-dim); }
+
+/* MINI CHART LABELS */
+.chart-labels { display: flex; gap: 4px; margin-top: 6px; }
+.chart-label { flex: 1; text-align: center; font-size: 9px; color: var(--text3); }
+
+/* REDEMPTION SCREEN */
+.redeem-screen { max-width: 420px; margin: 0 auto; }
+.code-display {
+  background: var(--bg3); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 20px;
+  text-align: center; margin: 16px 0;
+}
+.code-big { font-size: 28px; font-family: 'Courier New', monospace; letter-spacing: 0.15em; font-weight: 700; color: var(--accent); }
+.code-sep { color: var(--text3); }
+
+/* QR FAKE */
+.qr-fake {
+  width: 120px; height: 120px; margin: 0 auto 16px;
+  background: repeating-conic-gradient(var(--bg4) 0% 25%, var(--bg3) 0% 50%) 0 0 / 10px 10px;
+  border-radius: var(--radius-sm); border: 2px solid var(--border2);
+  position: relative;
+}
+.qr-fake::before {
+  content: '';
+  position: absolute; inset: 8px;
+  background: repeating-conic-gradient(var(--bg3) 0% 25%, var(--bg4) 0% 50%) 0 0 / 8px 8px;
+  border-radius: 4px;
+}
+
+/* BALANCE BAR */
+.balance-bar { height: 6px; background: var(--bg4); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+.balance-fill { height: 100%; border-radius: 3px; background: var(--teal); }
+
+/* NOTIFICATION */
+.notif {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 14px 18px;
+  font-size: 13px; z-index: 1000; min-width: 260px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  transform: translateY(80px); opacity: 0; transition: all 0.3s;
+}
+.notif.show { transform: translateY(0); opacity: 1; }
+.notif-icon { font-size: 16px; margin-right: 8px; }
+
+/* ONBOARDING / MODAL OVERLAY */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+  z-index: 200; display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 20px; width: 100%; max-width: 520px;
+  max-height: 90vh; overflow-y: auto; padding: 32px;
+}
+.modal-title { font-family: var(--fd); font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+.modal-sub { font-size: 13px; color: var(--text2); margin-bottom: 24px; }
+
+/* ONBOARDING LANDING */
+.landing {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  padding: 24px; background: var(--bg);
+}
+.landing-inner { max-width: 440px; width: 100%; text-align: center; }
+.landing-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent-dim); border: 1px solid rgba(201,240,61,0.2);
+  border-radius: 20px; padding: 4px 12px; font-size: 11px;
+  color: var(--accent); margin-bottom: 24px;
+}
+.landing-title { font-family: var(--fd); font-size: 36px; font-weight: 700; line-height: 1.1; margin-bottom: 14px; }
+.landing-sub { font-size: 15px; color: var(--text2); margin-bottom: 32px; line-height: 1.6; }
+.landing-input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.landing-input-row .form-input { flex: 1; }
+.landing-trust { font-size: 11px; color: var(--text3); }
+
+/* WHATSAPP PREVIEW */
+.wa-container {
+  background: #0a1929;
+  border-radius: var(--radius); overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.wa-topbar {
+  background: #1a2a3a; padding: 10px 14px;
+  display: flex; align-items: center; gap: 10px;
+}
+.wa-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--teal-dim); border: 1px solid var(--teal); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--teal); }
+.wa-name { font-size: 13px; font-weight: 500; }
+.wa-status { font-size: 10px; color: #8bc34a; }
+.wa-msgs { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.wa-bubble-in {
+  background: #1e3040; border-radius: 12px 12px 12px 2px;
+  padding: 10px 14px; max-width: 80%; align-self: flex-start;
+  font-size: 12px; line-height: 1.5;
+}
+.wa-bubble-out {
+  background: #0d5c3a; border-radius: 12px 12px 2px 12px;
+  padding: 10px 14px; max-width: 80%; align-self: flex-end;
+  font-size: 12px; line-height: 1.5; text-align: right;
+}
+.wa-card-msg {
+  background: #162535; border-radius: 12px; padding: 0;
+  overflow: hidden; max-width: 85%; align-self: flex-start;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.wa-card-header {
+  padding: 14px; display: flex; flex-direction: column; gap: 4px;
+}
+.wa-card-footer {
+  background: rgba(255,255,255,0.04); padding: 8px 14px;
+  font-size: 11px; color: var(--teal); font-weight: 500; cursor: pointer;
+}
+.wa-time { font-size: 9px; color: var(--text3); margin-top: 3px; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 48px 24px; }
+.empty-icon { font-size: 40px; margin-bottom: 14px; opacity: 0.4; }
+.empty-title { font-size: 15px; font-weight: 500; margin-bottom: 6px; }
+.empty-sub { font-size: 13px; color: var(--text3); margin-bottom: 20px; }
+
+/* TOGGLE */
+.toggle { position: relative; display: inline-block; width: 38px; height: 22px; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider {
+  position: absolute; inset: 0; background: var(--bg4); border-radius: 11px;
+  cursor: pointer; transition: 0.2s; border: 1px solid var(--border2);
+}
+.toggle-slider::before {
+  content: ''; position: absolute; width: 16px; height: 16px;
+  left: 2px; bottom: 2px; background: var(--text3); border-radius: 50%; transition: 0.2s;
+}
+.toggle input:checked + .toggle-slider { background: var(--accent-dim); border-color: var(--accent); }
+.toggle input:checked + .toggle-slider::before { transform: translateX(16px); background: var(--accent); }
+
+/* PROGRESS RING */
+.progress-ring { display: flex; align-items: center; gap: 14px; }
+.ring-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; }
+.ring-wrap svg { transform: rotate(-90deg); }
+.ring-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .grid-3 { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-4 { grid-template-columns: 1fr 1fr; }
+  .page { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING LANDING -->
+<div class="landing" id="landing-screen">
+  <div class="landing-inner">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:28px">
+      <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0d0f" stroke-width="2.5" stroke-linecap="round"><path d="M12 2C9 2 6 4 6 7v1H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h-2V7c0-3-3-5-6-5z"/><path d="M12 8v8m-4-4h8"/></svg></div>
+      <span style="font-family:var(--fd);font-size:24px;font-weight:700">Hedaya</span>
+    </div>
+    <div class="landing-badge">
+      <span style="width:6px;height:6px;border-radius:50%;background:var(--teal);display:inline-block"></span>
+      Open beta · Free for first 3 months
+    </div>
+    <div class="landing-title">Sell gift cards.<br>Grow your business.</div>
+    <div class="landing-sub">Create branded digital gift cards for your café, salon, clinic or shop. Customers buy and send them via WhatsApp. You redeem with one tap.</div>
+    <div class="landing-input-row">
+      <input type="email" class="form-input" placeholder="your@email.com" id="signup-email" />
+      <button class="btn btn-primary" onclick="startOnboarding()">Get started</button>
+    </div>
+    <div class="landing-trust">No credit card required · Setup in 5 minutes · Arabic interface coming soon</div>
+    <div style="margin-top:36px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+      <div style="text-align:center">
+        <div style="font-family:var(--fd);font-size:20px;font-weight:700;color:var(--accent)">2,400+</div>
+        <div style="font-size:11px;color:var(--text3)">Businesses signed up</div>
+      </div>
+      <div style="width:1px;background:var(--border)"></div>
+      <div style="text-align:center">
+        <div style="font-family:var(--fd);font-size:20px;font-weight:700;color:var(--accent)">EGP 4.2M</div>
+        <div style="font-size:11px;color:var(--text3)">Cards sold this month</div>
+      </div>
+      <div style="width:1px;background:var(--border)"></div>
+      <div style="text-align:center">
+        <div style="font-family:var(--fd);font-size:20px;font-weight:700;color:var(--accent)">92%</div>
+        <div style="font-size:11px;color:var(--text3)">Redemption rate</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING MODAL -->
+<div class="overlay hidden" id="onboarding-overlay">
+  <div class="modal" id="onboarding-modal">
+    <div id="ob-step-1">
+      <div style="margin-bottom:20px">
+        <div class="steps">
+          <div class="step-item"><div class="step-num active">1</div><div class="step-label active">Your business</div></div>
+          <div class="step-connector"></div>
+          <div class="step-item"><div class="step-num">2</div><div class="step-label">Brand it</div></div>
+          <div class="step-connector"></div>
+          <div class="step-item"><div class="step-num">3</div><div class="step-label">Launch</div></div>
+        </div>
+      </div>
+      <div class="modal-title">Tell us about your business</div>
+      <div class="modal-sub">This takes 2 minutes. We'll create your gift card store instantly.</div>
+      <div class="form-group">
+        <label class="form-label">Business name *</label>
+        <input type="text" class="form-input" id="ob-bizname" placeholder="e.g. Nour's Salon, Cairo Brew Co." value="Karim's Café" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Business type</label>
+          <select class="form-input" id="ob-biztype">
+            <option>Café / Restaurant</option>
+            <option>Salon / Spa</option>
+            <option>Gym / Fitness</option>
+            <option>Clinic</option>
+            <option>Retail shop</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">City</label>
+          <select class="form-input">
+            <option>Cairo</option>
+            <option>Giza</option>
+            <option>Alexandria</option>
+            <option>Mansoura</option>
+            <option>Aswan</option>
+            <option>Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">WhatsApp business number</label>
+        <input type="tel" class="form-input" placeholder="+20 100 000 0000" value="+20 100 123 4567" />
+        <div class="form-hint">Used to receive customer notifications and send gift cards</div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:8px">
+        <button class="btn btn-primary" style="flex:1" onclick="obStep(2)">Continue →</button>
+      </div>
+    </div>
+
+    <div id="ob-step-2" class="hidden">
+      <div class="steps">
+        <div class="step-item"><div class="step-num done">✓</div><div class="step-label">Your business</div></div>
+        <div class="step-connector"></div>
+        <div class="step-item"><div class="step-num active">2</div><div class="step-label active">Brand it</div></div>
+        <div class="step-connector"></div>
+        <div class="step-item"><div class="step-num">3</div><div class="step-label">Launch</div></div>
+      </div>
+      <div class="modal-title" style="margin-top:16px">Make it yours</div>
+      <div class="modal-sub">Your gift card will look exactly like this to customers.</div>
+      <div class="form-group">
+        <label class="form-label">Pick a card color</label>
+        <div class="color-swatches" id="ob-colors">
+          <div class="swatch selected" style="background:#6c63ff" data-color="#6c63ff" onclick="pickColor(this)"></div>
+          <div class="swatch" style="background:#e86b5f" data-color="#e86b5f" onclick="pickColor(this)"></div>
+          <div class="swatch" style="background:#2e9c6a" data-color="#2e9c6a" onclick="pickColor(this)"></div>
+          <div class="swatch" style="background:#c9762e" data-color="#c9762e" onclick="pickColor(this)"></div>
+          <div class="swatch" style="background:#2e6ec9" data-color="#2e6ec9" onclick="pickColor(this)"></div>
+          <div class="swatch" style="background:#1a1a1a" data-color="#1a1a1a" onclick="pickColor(this)"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Card preview</label>
+        <div class="gc-preview" id="ob-preview" style="background:#6c63ff;color:#fff">
+          <div class="deco"></div><div class="deco2"></div>
+          <div>
+            <div class="gc-preview-brand" id="ob-prev-brand">KARIM'S CAFÉ</div>
+            <div class="gc-preview-name" id="ob-prev-name">Gift experience</div>
+          </div>
+          <div>
+            <div class="gc-preview-amount">EGP 100</div>
+            <div class="gc-preview-code">KRMX · 4820 · 91CF</div>
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Card tagline (optional)</label>
+        <input type="text" class="form-input" placeholder="e.g. The perfect gift for coffee lovers" value="A gift they'll actually use" />
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" onclick="obStep(1)">← Back</button>
+        <button class="btn btn-primary" style="flex:1" onclick="obStep(3)">Continue →</button>
+      </div>
+    </div>
+
+    <div id="ob-step-3" class="hidden">
+      <div class="steps">
+        <div class="step-item"><div class="step-num done">✓</div><div class="step-label">Your business</div></div>
+        <div class="step-connector"></div>
+        <div class="step-item"><div class="step-num done">✓</div><div class="step-label">Brand it</div></div>
+        <div class="step-connector"></div>
+        <div class="step-item"><div class="step-num active">3</div><div class="step-label active">Launch</div></div>
+      </div>
+      <div style="text-align:center;padding:20px 0 16px">
+        <div style="font-size:40px;margin-bottom:14px">🎉</div>
+        <div class="modal-title">You're almost live!</div>
+        <div class="modal-sub">Your gift card store is ready. Copy your link and share it anywhere.</div>
+        <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 16px;display:flex;align-items:center;gap:10px;text-align:left;margin-bottom:20px">
+          <div style="flex:1;font-size:13px;color:var(--accent)">hedaya.app/karimsacafe</div>
+          <button class="btn btn-ghost btn-sm" onclick="notify('Link copied!','✓')">Copy</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:24px;text-align:left">
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="color:var(--teal)">✓</span> Gift card store created</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="color:var(--teal)">✓</span> WhatsApp sharing enabled</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px"><span style="color:var(--teal)">✓</span> QR code generated for redemption</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text3)"><span style="color:var(--amber)">○</span> Connect payout account (do later)</div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="launchDashboard()">Open my dashboard →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app hidden" id="main-app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <div class="logo-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#0d0d0f" stroke-width="2.5" stroke-linecap="round"><path d="M12 2C9 2 6 4 6 7v1H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h-2V7c0-3-3-5-6-5z"/><path d="M12 8v8m-4-4h8"/></svg></div>
+        <div><div class="logo-name">Hedaya</div></div>
+      </div>
+    </div>
+
+    <div class="sidebar-biz" onclick="notify('Business settings','⚙️')">
+      <div class="biz-name" id="sb-bizname">Karim's Café</div>
+      <div class="biz-plan">Starter plan · Free trial</div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" onclick="nav('dashboard',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-section-label">Gift Cards</div>
+      <div class="nav-item" onclick="nav('cards',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="1" y="5" width="22" height="14" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+        My cards
+      </div>
+      <div class="nav-item" onclick="nav('create',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Create card
+      </div>
+      <div class="nav-item" onclick="nav('redeem',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Redeem
+        <span class="nav-badge">3</span>
+      </div>
+      <div class="nav-section-label">Money</div>
+      <div class="nav-item" onclick="nav('sales',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Sales & analytics
+      </div>
+      <div class="nav-item" onclick="nav('payouts',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Payouts
+      </div>
+      <div class="nav-section-label">Grow</div>
+      <div class="nav-item" onclick="nav('share',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        Share & promote
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="nav-item" onclick="notify('Settings coming soon','⚙️')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M2 12h2m16 0h2M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M12 2v2m0 16v2"/></svg>
+        Settings
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-actions">
+        <div style="font-size:12px;color:var(--text3)">hedaya.app/<span style="color:var(--accent)">karimsacafe</span></div>
+        <button class="btn btn-ghost btn-sm" onclick="notify('Link copied! Share on Instagram 🔗','✓')">Share store</button>
+        <button class="btn btn-primary btn-sm" onclick="nav('create',null)">+ New card</button>
+      </div>
+    </div>
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="grid-4" style="margin-bottom:20px">
+        <div class="stat">
+          <div class="stat-label">Revenue (30d)</div>
+          <div class="stat-val" style="color:var(--accent)">EGP 4,820</div>
+          <div class="stat-delta up">↑ 18% vs last month</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Cards sold</div>
+          <div class="stat-val">63</div>
+          <div class="stat-delta up">↑ 9 this week</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Redemption rate</div>
+          <div class="stat-val">71%</div>
+          <div class="stat-delta" style="color:var(--amber)">12 cards pending</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Pending payout</div>
+          <div class="stat-val" style="color:var(--teal)">EGP 1,240</div>
+          <div class="stat-delta up">Releases Apr 14</div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">Sales this week</div>
+            <span class="pill pill-accent">Apr 7–13</span>
+          </div>
+          <div class="chart-bars">
+            <div class="bar" style="height:40%"></div>
+            <div class="bar" style="height:55%"></div>
+            <div class="bar highlight" style="height:75%"></div>
+            <div class="bar" style="height:45%"></div>
+            <div class="bar" style="height:60%"></div>
+            <div class="bar highlight" style="height:100%"></div>
+            <div class="bar" style="height:30%"></div>
+          </div>
+          <div class="chart-labels">
+            <div class="chart-label">Mon</div>
+            <div class="chart-label">Tue</div>
+            <div class="chart-label">Wed</div>
+            <div class="chart-label">Thu</div>
+            <div class="chart-label">Fri</div>
+            <div class="chart-label">Sat</div>
+            <div class="chart-label">Sun</div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:16px">
+            <div><div class="stat-label">Avg. card value</div><div style="font-size:16px;font-weight:600">EGP 122</div></div>
+            <div><div class="stat-label">Top value</div><div style="font-size:16px;font-weight:600">EGP 200</div></div>
+            <div><div class="stat-label">New buyers</div><div style="font-size:16px;font-weight:600">31</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-header">
+            <div class="section-title">Recent activity</div>
+            <button class="btn btn-ghost btn-sm" onclick="nav('sales',null)">View all</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+              <div style="width:32px;height:32px;border-radius:50%;background:var(--teal-dim);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--teal);font-weight:600;flex-shrink:0">SR</div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:500">Sara R. redeemed</div>
+                <div style="font-size:11px;color:var(--text3)">Today 11:24 · EGP 100 card · full</div>
+              </div>
+              <span class="pill pill-green">Redeemed</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+              <div style="width:32px;height:32px;border-radius:50%;background:var(--purple-dim);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--purple);font-weight:600;flex-shrink:0">AM</div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:500">Ahmed M. purchased</div>
+                <div style="font-size:11px;color:var(--text3)">Today 09:10 · EGP 200 · via InstaPay</div>
+              </div>
+              <span class="pill pill-purple">Sold</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+              <div style="width:32px;height:32px;border-radius:50%;background:var(--amber-dim);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--amber);font-weight:600;flex-shrink:0">NA</div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:500">Nour A. partial redeem</div>
+                <div style="font-size:11px;color:var(--text3)">Yesterday · EGP 80 of EGP 150</div>
+              </div>
+              <span class="pill pill-amber">Partial</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 0">
+              <div style="width:32px;height:32px;border-radius:50%;background:var(--teal-dim);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--teal);font-weight:600;flex-shrink:0">LK</div>
+              <div style="flex:1">
+                <div style="font-size:13px;font-weight:500">Laila K. purchased</div>
+                <div style="font-size:11px;color:var(--text3)">Apr 10 · EGP 100 · via Fawry</div>
+              </div>
+              <span class="pill pill-purple">Sold</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-header">
+          <div class="section-title">Active gift cards</div>
+          <button class="btn btn-ghost btn-sm" onclick="nav('cards',null)">Manage cards</button>
+        </div>
+        <div class="grid-3">
+          <div style="border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden">
+            <div class="gc-preview" style="background:#6c63ff;color:#fff;border-radius:0;min-height:120px;padding:16px">
+              <div class="deco" style="width:80px;height:80px;right:-10px;top:-10px"></div>
+              <div class="gc-preview-brand" style="font-size:9px">KARIM'S CAFÉ</div>
+              <div class="gc-preview-name" style="font-size:14px">Café experience</div>
+              <div class="gc-preview-amount" style="font-size:22px">EGP 100–200</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--bg3)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:12px;font-weight:500">38 sold</span>
+                <span class="pill pill-green" style="font-size:10px">Live</span>
+              </div>
+              <div class="balance-bar"><div class="balance-fill" style="width:74%;background:var(--purple)"></div></div>
+              <div style="font-size:10px;color:var(--text3);margin-top:4px">74% redeemed · EGP 3,400 GMV</div>
+            </div>
+          </div>
+          <div style="border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden">
+            <div class="gc-preview" style="background:#2e9c6a;color:#fff;border-radius:0;min-height:120px;padding:16px">
+              <div class="deco" style="width:80px;height:80px;right:-10px;top:-10px"></div>
+              <div class="gc-preview-brand" style="font-size:9px">KARIM'S CAFÉ</div>
+              <div class="gc-preview-name" style="font-size:14px">Ramadan special</div>
+              <div class="gc-preview-amount" style="font-size:22px">EGP 150–300</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--bg3)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <span style="font-size:12px;font-weight:500">25 sold</span>
+                <span class="pill pill-green" style="font-size:10px">Live</span>
+              </div>
+              <div class="balance-bar"><div class="balance-fill" style="width:64%;background:#2e9c6a"></div></div>
+              <div style="font-size:10px;color:var(--text3);margin-top:4px">64% redeemed · EGP 1,420 GMV</div>
+            </div>
+          </div>
+          <div style="border:1px dashed var(--border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;min-height:160px;cursor:pointer;background:var(--bg3)" onclick="nav('create',null)">
+            <div style="text-align:center;padding:20px">
+              <div style="font-size:28px;margin-bottom:6px;opacity:0.4">+</div>
+              <div style="font-size:12px;color:var(--text3)">Create new card</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CREATE CARD PAGE ===== -->
+    <div class="page" id="page-create">
+      <div class="grid-2">
+        <div>
+          <div class="steps" style="margin-bottom:24px">
+            <div class="step-item"><div class="step-num" id="cs1" style="border-color:var(--accent);color:var(--accent);background:var(--accent-dim)">1</div><div class="step-label" style="color:var(--text)">Card details</div></div>
+            <div class="step-connector"></div>
+            <div class="step-item"><div class="step-num" id="cs2">2</div><div class="step-label">Pricing</div></div>
+            <div class="step-connector"></div>
+            <div class="step-item"><div class="step-num" id="cs3">3</div><div class="step-label">Publish</div></div>
+          </div>
+
+          <div id="create-step-1">
+            <div class="card" style="margin-bottom:16px">
+              <div class="section-title" style="margin-bottom:16px">Card identity</div>
+              <div class="form-group">
+                <label class="form-label">Card name *</label>
+                <input type="text" class="form-input" id="c-name" placeholder="e.g. Birthday treat, Café experience" value="Café experience" oninput="updatePreview()" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Card color</label>
+                <div class="color-swatches" id="c-colors">
+                  <div class="swatch selected" style="background:#6c63ff" data-color="#6c63ff" onclick="pickCardColor(this)"></div>
+                  <div class="swatch" style="background:#e86b5f" data-color="#e86b5f" onclick="pickCardColor(this)"></div>
+                  <div class="swatch" style="background:#2e9c6a" data-color="#2e9c6a" onclick="pickCardColor(this)"></div>
+                  <div class="swatch" style="background:#c9762e" data-color="#c9762e" onclick="pickCardColor(this)"></div>
+                  <div class="swatch" style="background:#2e6ec9" data-color="#2e6ec9" onclick="pickCardColor(this)"></div>
+                  <div class="swatch" style="background:#1a1a2e" data-color="#1a1a2e" onclick="pickCardColor(this)"></div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Message on card</label>
+                <textarea class="form-input" id="c-msg" rows="2" placeholder="e.g. A gift they'll love" oninput="updatePreview()">A gift they'll actually use ☕</textarea>
+              </div>
+              <div class="form-group" style="margin-bottom:0">
+                <label class="form-label">Validity</label>
+                <select class="form-input" id="c-validity">
+                  <option>6 months</option>
+                  <option selected>12 months</option>
+                  <option>18 months</option>
+                  <option>24 months</option>
+                  <option>No expiry</option>
+                </select>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-title" style="margin-bottom:16px">Pricing & denominations</div>
+              <div style="display:flex;gap:8px;margin-bottom:14px">
+                <button class="btn btn-primary btn-sm" id="pt-fixed" onclick="setPricingType('fixed')">Fixed amounts</button>
+                <button class="btn btn-ghost btn-sm" id="pt-custom" onclick="setPricingType('custom')">Custom amount</button>
+              </div>
+              <div id="fixed-pricing">
+                <div class="form-label" style="margin-bottom:8px">Select denominations (buyers can choose)</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap" id="denom-grid">
+                  <div class="denom-tag selected" data-val="50" onclick="toggleDenom(this)">EGP 50</div>
+                  <div class="denom-tag selected" data-val="100" onclick="toggleDenom(this)">EGP 100</div>
+                  <div class="denom-tag selected" data-val="200" onclick="toggleDenom(this)">EGP 200</div>
+                  <div class="denom-tag" data-val="300" onclick="toggleDenom(this)">EGP 300</div>
+                  <div class="denom-tag" data-val="500" onclick="toggleDenom(this)">EGP 500</div>
+                </div>
+                <style>.denom-tag{padding:7px 14px;border-radius:6px;border:1px solid var(--border2);font-size:13px;cursor:pointer;color:var(--text2)}.denom-tag.selected{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}</style>
+              </div>
+              <div id="custom-pricing" class="hidden">
+                <div class="grid-2">
+                  <div class="form-group"><label class="form-label">Min amount</label><input type="number" class="form-input" value="50" /></div>
+                  <div class="form-group"><label class="form-label">Max amount</label><input type="number" class="form-input" value="1000" /></div>
+                </div>
+              </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:16px;width:100%;justify-content:center" onclick="createStep(2)">Continue to preview →</button>
+          </div>
+
+          <div id="create-step-2" class="hidden">
+            <div class="card" style="margin-bottom:16px">
+              <div class="section-title" style="margin-bottom:16px">Redemption settings</div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                <div>
+                  <div style="font-size:13px;font-weight:500">Allow partial redemption</div>
+                  <div style="font-size:11px;color:var(--text3);margin-top:2px">Customer can redeem part of the balance, keeping the rest</div>
+                </div>
+                <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+              </div>
+              <div class="divider"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+                <div>
+                  <div style="font-size:13px;font-weight:500">Online + offline redemption</div>
+                  <div style="font-size:11px;color:var(--text3);margin-top:2px">Accept both QR scan and manual code entry</div>
+                </div>
+                <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+              </div>
+              <div class="divider"></div>
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div>
+                  <div style="font-size:13px;font-weight:500">WhatsApp delivery</div>
+                  <div style="font-size:11px;color:var(--text3);margin-top:2px">Send card via WhatsApp when purchased</div>
+                </div>
+                <label class="toggle"><input type="checkbox" checked><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-title" style="margin-bottom:14px">Fee preview</div>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">Buyer pays</span><span style="font-weight:500">EGP 100</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">Platform fee (3.5%)</span><span style="color:var(--text3)">– EGP 3.50</span></div>
+                <div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">Payment processing (~1.8%)</span><span style="color:var(--text3)">– EGP 1.80</span></div>
+                <div class="divider" style="margin:8px 0"></div>
+                <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>You receive</span><span style="color:var(--teal)">EGP 94.70</span></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:16px">
+              <button class="btn btn-ghost" onclick="createStep(1)">← Back</button>
+              <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="publishCard()">Publish card →</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div style="position:sticky;top:72px">
+            <div class="card" style="margin-bottom:14px">
+              <div class="section-title" style="margin-bottom:14px">Live preview</div>
+              <div class="gc-preview" id="card-preview" style="background:#6c63ff;color:#fff">
+                <div class="deco"></div><div class="deco2"></div>
+                <div>
+                  <div class="gc-preview-brand">KARIM'S CAFÉ</div>
+                  <div class="gc-preview-name" id="prev-name">Café experience</div>
+                  <div class="gc-preview-msg" id="prev-msg">A gift they'll actually use ☕</div>
+                </div>
+                <div>
+                  <div class="gc-preview-amount">EGP 100</div>
+                  <div class="gc-preview-code">XXXX · XXXX · XXXX</div>
+                  <div class="gc-preview-validity" id="prev-validity">Valid 12 months from purchase</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-title" style="margin-bottom:12px">WhatsApp preview</div>
+              <div class="wa-container">
+                <div class="wa-topbar">
+                  <div class="wa-avatar">KC</div>
+                  <div><div class="wa-name">Karim's Café</div><div class="wa-status">Gift card notification</div></div>
+                </div>
+                <div class="wa-msgs">
+                  <div class="wa-bubble-in" style="font-size:11px">🎁 <b>Ahmed sent you a gift!</b><br>A Karim's Café gift card worth <b>EGP 100</b>.<br><br>"Happy birthday, enjoy your coffee! ☕"</div>
+                  <div class="wa-card-msg">
+                    <div class="wa-card-header" style="background:#6c63ff">
+                      <div style="font-size:10px;color:rgba(255,255,255,0.7);font-weight:600;letter-spacing:.05em">KARIM'S CAFÉ</div>
+                      <div style="font-size:14px;color:#fff;font-weight:600" id="wa-prev-name">Café experience</div>
+                      <div style="font-size:20px;color:#fff;font-weight:700">EGP 100</div>
+                    </div>
+                    <div class="wa-card-footer">Tap to view your gift card →</div>
+                  </div>
+                  <div class="wa-time" style="align-self:flex-start">Today 11:02 · ✓✓</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== REDEEM PAGE ===== -->
+    <div class="page" id="page-redeem">
+      <div class="grid-2">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="section-title" style="margin-bottom:4px">Redeem a gift card</div>
+            <div style="font-size:12px;color:var(--text3);margin-bottom:20px">Enter code manually or scan customer's QR. No POS needed.</div>
+
+            <div class="tabs">
+              <div class="tab active" onclick="switchTab('code-tab','qr-tab',this,document.querySelectorAll(\'.tab\')[1])">Enter code</div>
+              <div class="tab" onclick="switchTab('qr-tab','code-tab',this,document.querySelectorAll(\'.tab\')[0])">Scan QR</div>
+            </div>
+
+            <div id="code-tab">
+              <div class="form-group">
+                <label class="form-label">Gift card code</label>
+                <input type="text" class="form-input mono" id="redeem-code" placeholder="XXXX · XXXX · XXXX" value="KRMX · 4820 · 91CF" style="font-size:16px;letter-spacing:0.1em" />
+                <div class="form-hint">Customer shows this on their phone. Enter it here to validate.</div>
+              </div>
+              <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="validateCode()">Validate code →</button>
+            </div>
+
+            <div id="qr-tab" class="hidden">
+              <div style="text-align:center;padding:20px">
+                <div class="qr-fake"></div>
+                <div style="font-size:13px;color:var(--text2);margin-bottom:12px">Point camera at customer's QR code</div>
+                <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="simulateScan()">Simulate scan (demo)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card hidden" id="redeem-result">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+              <div style="width:36px;height:36px;border-radius:50%;background:var(--teal-dim);display:flex;align-items:center;justify-content:center;color:var(--teal);font-size:18px;flex-shrink:0">✓</div>
+              <div>
+                <div style="font-size:14px;font-weight:600">Valid card · Sara R.</div>
+                <div style="font-size:11px;color:var(--text3)">Café experience · Expires Dec 2025</div>
+              </div>
+            </div>
+            <div style="background:var(--bg3);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+                <span style="font-size:12px;color:var(--text3)">Original value</span>
+                <span style="font-size:13px;font-weight:500">EGP 100</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+                <span style="font-size:12px;color:var(--text3)">Previously used</span>
+                <span style="font-size:13px;color:var(--text3)">EGP 0</span>
+              </div>
+              <div class="balance-bar" style="margin-bottom:8px"><div class="balance-fill" style="width:100%"></div></div>
+              <div style="display:flex;justify-content:space-between">
+                <span style="font-size:13px;font-weight:600">Available balance</span>
+                <span style="font-size:15px;font-weight:700;color:var(--teal)">EGP 100</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Amount to redeem (EGP)</label>
+              <input type="number" class="form-input" id="redeem-amount" value="100" max="100" oninput="updateRedeemPreview()" style="font-size:18px;font-weight:600;text-align:center" />
+              <div class="form-hint" id="redeem-remaining">Remaining after redemption: EGP 0 (card fully used)</div>
+            </div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;background:var(--teal);color:#0d0d0f" onclick="confirmRedeem()">Confirm redemption ✓</button>
+            <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:8px" onclick="cancelRedeem()">Cancel</button>
+          </div>
+
+          <div class="card hidden" id="redeem-success">
+            <div style="text-align:center;padding:20px">
+              <div style="font-size:48px;margin-bottom:12px">✅</div>
+              <div style="font-size:16px;font-weight:600;margin-bottom:6px">Redemption complete!</div>
+              <div style="font-size:13px;color:var(--text3);margin-bottom:20px">EGP 100 deducted · Card fully used · Payout queued</div>
+              <div style="background:var(--teal-dim);border:1px solid rgba(52,212,160,0.2);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px">
+                <div style="font-size:12px;color:var(--teal)">Net payout to your account</div>
+                <div style="font-size:22px;font-weight:700;color:var(--teal);font-family:var(--fd)">EGP 94.70</div>
+                <div style="font-size:11px;color:var(--text3);margin-top:4px">After 3.5% platform fee · Releases Apr 14</div>
+              </div>
+              <button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="resetRedeem()">Redeem another card</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="section-header">
+              <div class="section-title">Today's redemptions</div>
+              <span class="pill pill-green">3 today</span>
+            </div>
+            <table>
+              <thead><tr><th>Customer</th><th>Card</th><th>Amount</th><th>Time</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td><div style="font-size:13px;font-weight:500">Sara R.</div></td><td class="dim">Café exp.</td><td style="font-weight:500">EGP 100</td><td class="dim">11:24</td><td><span class="pill pill-green">Done</span></td></tr>
+                <tr><td><div style="font-size:13px;font-weight:500">Nour A.</div></td><td class="dim">Café exp.</td><td style="font-weight:500">EGP 80</td><td class="dim">09:55</td><td><span class="pill pill-amber">Partial</span></td></tr>
+                <tr><td><div style="font-size:13px;font-weight:500">Youssef K.</div></td><td class="dim">Ramadan</td><td style="font-weight:500">EGP 150</td><td class="dim">08:12</td><td><span class="pill pill-green">Done</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="section-title" style="margin-bottom:12px">Pending redemptions</div>
+            <div style="font-size:12px;color:var(--text3);margin-bottom:14px">Cards sold but not yet used</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg3);border-radius:var(--radius-sm);border:1px solid var(--border)">
+                <div>
+                  <div style="font-size:13px;font-weight:500">Mohamed H.</div>
+                  <div style="font-size:11px;color:var(--text3)">EGP 200 · Bought Apr 9 · Expires Dec 2025</div>
+                </div>
+                <span class="pill pill-amber">Pending</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg3);border-radius:var(--radius-sm);border:1px solid var(--border)">
+                <div>
+                  <div style="font-size:13px;font-weight:500">Laila K.</div>
+                  <div style="font-size:11px;color:var(--text3)">EGP 100 · Bought Apr 10 · Expires Dec 2025</div>
+                </div>
+                <span class="pill pill-amber">Pending</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SALES PAGE ===== -->
+    <div class="page" id="page-sales">
+      <div class="grid-4" style="margin-bottom:20px">
+        <div class="stat"><div class="stat-label">Total GMV</div><div class="stat-val" style="color:var(--accent)">EGP 12,840</div><div class="stat-delta up">↑ 22% this month</div></div>
+        <div class="stat"><div class="stat-label">Cards issued</div><div class="stat-val">147</div><div class="stat-delta up">Since launch</div></div>
+        <div class="stat"><div class="stat-label">Avg. card value</div><div class="stat-val">EGP 122</div><div class="stat-delta" style="color:var(--text3)">↑ EGP 8 vs last mo.</div></div>
+        <div class="stat"><div class="stat-label">Redemption rate</div><div class="stat-val">71%</div><div class="stat-delta up">↑ 5pts vs target</div></div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="section-header">
+          <div class="section-title">All transactions</div>
+          <div style="display:flex;gap:8px">
+            <select class="form-input" style="padding:6px 10px;width:auto;font-size:12px"><option>Last 30 days</option><option>This month</option><option>All time</option></select>
+            <button class="btn btn-ghost btn-sm" onclick="notify('CSV exported','📥')">Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Buyer</th><th>Recipient</th><th>Card</th><th>Amount</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td class="dim">Apr 13</td><td style="font-weight:500">Ahmed M.</td><td class="muted">Sara R.</td><td class="dim">Café exp.</td><td style="font-weight:500;color:var(--teal)">EGP 100</td><td class="dim">InstaPay</td><td><span class="pill pill-green">Redeemed</span></td><td><button class="btn btn-ghost btn-sm" onclick="notify('Card details opened','📋')">View</button></td></tr>
+              <tr><td class="dim">Apr 12</td><td style="font-weight:500">Youssef K.</td><td class="muted">Gift (self)</td><td class="dim">Ramadan</td><td style="font-weight:500;color:var(--teal)">EGP 300</td><td class="dim">Fawry</td><td><span class="pill pill-green">Redeemed</span></td><td><button class="btn btn-ghost btn-sm" onclick="notify('Card details opened','📋')">View</button></td></tr>
+              <tr><td class="dim">Apr 10</td><td style="font-weight:500">Laila K.</td><td class="muted">Laila K.</td><td class="dim">Café exp.</td><td style="font-weight:500;color:var(--amber)">EGP 100</td><td class="dim">Card</td><td><span class="pill pill-amber">Pending</span></td><td><button class="btn btn-ghost btn-sm" onclick="notify('Card details opened','📋')">View</button></td></tr>
+              <tr><td class="dim">Apr 09</td><td style="font-weight:500">Mohamed H.</td><td class="muted">Mohamed H.</td><td class="dim">Café exp.</td><td style="font-weight:500;color:var(--amber)">EGP 200</td><td class="dim">InstaPay</td><td><span class="pill pill-amber">Pending</span></td><td><button class="btn btn-ghost btn-sm" onclick="notify('Card details opened','📋')">View</button></td></tr>
+              <tr><td class="dim">Apr 07</td><td style="font-weight:500">Nour A.</td><td class="muted">Nour A.</td><td class="dim">Café exp.</td><td style="font-weight:500;color:var(--purple)">EGP 150</td><td class="dim">Wallet</td><td><span class="pill pill-purple">Partial</span></td><td><button class="btn btn-ghost btn-sm" onclick="notify('Card details opened','📋')">View</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAYOUTS PAGE ===== -->
+    <div class="page" id="page-payouts">
+      <div class="grid-2" style="margin-bottom:20px">
+        <div class="card" style="border-color:rgba(52,212,160,0.2)">
+          <div class="stat-label">Next payout</div>
+          <div style="font-size:32px;font-weight:700;font-family:var(--fd);color:var(--teal);margin:8px 0">EGP 1,240</div>
+          <div style="font-size:12px;color:var(--text3);margin-bottom:16px">Estimated · Releases April 14, 2026</div>
+          <div style="display:flex;flex-direction:column;gap:7px;padding:12px;background:var(--bg3);border-radius:var(--radius-sm)">
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span class="muted">Gross redemptions</span><span>EGP 1,340</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span class="muted">Platform fee (3.5%)</span><span style="color:var(--text3)">– EGP 47</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span class="muted">Processing (1.8%)</span><span style="color:var(--text3)">– EGP 24</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-top:4px;border-top:1px solid var(--border);padding-top:8px"><span>Net to you</span><span style="color:var(--teal)">EGP 1,269</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Payout account</div>
+          <div style="margin:12px 0">
+            <div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--bg3);border-radius:var(--radius-sm);border:1px solid var(--border)">
+              <div style="width:36px;height:36px;background:var(--accent-dim);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px">🏦</div>
+              <div>
+                <div style="font-size:13px;font-weight:500">CIB Bank · ****4820</div>
+                <div style="font-size:11px;color:var(--text3)">Weekly payouts · Verified</div>
+              </div>
+              <span class="pill pill-green" style="margin-left:auto">Active</span>
+            </div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="notify('Bank settings opening...','🏦')">Change account</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="margin-bottom:16px">Payout history</div>
+        <table>
+          <thead><tr><th>Date</th><th>Period</th><th>Redemptions</th><th>Gross</th><th>Fees</th><th>Net paid</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td class="dim">Apr 7</td><td class="dim">Apr 1–6</td><td>8 redemptions</td><td>EGP 980</td><td style="color:var(--text3)">– EGP 52</td><td style="font-weight:600;color:var(--teal)">EGP 928</td><td><span class="pill pill-green">Paid</span></td></tr>
+            <tr><td class="dim">Mar 31</td><td class="dim">Mar 24–30</td><td>11 redemptions</td><td>EGP 1,420</td><td style="color:var(--text3)">– EGP 75</td><td style="font-weight:600;color:var(--teal)">EGP 1,345</td><td><span class="pill pill-green">Paid</span></td></tr>
+            <tr><td class="dim">Mar 24</td><td class="dim">Mar 17–23</td><td>6 redemptions</td><td>EGP 760</td><td style="color:var(--text3)">– EGP 40</td><td style="font-weight:600;color:var(--teal)">EGP 720</td><td><span class="pill pill-green">Paid</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== SHARE PAGE ===== -->
+    <div class="page" id="page-share">
+      <div class="grid-2">
+        <div>
+          <div class="card" style="margin-bottom:16px">
+            <div class="section-title" style="margin-bottom:4px">Your gift card store link</div>
+            <div style="font-size:12px;color:var(--text3);margin-bottom:16px">Share this anywhere — Instagram bio, WhatsApp status, website, printed QR</div>
+            <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:10px;margin-bottom:12px">
+              <div style="font-size:14px;font-weight:500;color:var(--accent);flex:1">hedaya.app/karimsacafe</div>
+              <button class="btn btn-ghost btn-sm" onclick="notify('Link copied!','✓')">Copy</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" onclick="notify('WhatsApp share link generated','✓')">
+                <svg viewBox="0 0 24 24" width="14" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                Share on WhatsApp
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="notify('Instagram story template downloaded','✓')">📸 Instagram story</button>
+              <button class="btn btn-ghost btn-sm" onclick="notify('QR code downloaded as PNG','✓')">⬇ Download QR code</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="section-title" style="margin-bottom:14px">Promotions & campaigns</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="padding:12px;background:var(--bg3);border-radius:var(--radius-sm);border:1px solid var(--border)">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+                  <div style="font-size:13px;font-weight:500">Ramadan bundle</div>
+                  <span class="pill pill-amber">Active</span>
+                </div>
+                <div style="font-size:11px;color:var(--text3)">Buy EGP 200, get EGP 220 card · Runs Apr 1–30</div>
+                <div style="font-size:11px;color:var(--teal);margin-top:4px">14 bundles sold · EGP 2,800 GMV</div>
+              </div>
+              <div style="padding:12px;background:var(--bg3);border-radius:var(--radius-sm);border:1px dashed var(--border);cursor:pointer;text-align:center" onclick="notify('Campaign builder opening...','🎯')">
+                <div style="font-size:12px;color:var(--text3)">+ Create new campaign</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title" style="margin-bottom:14px">Print materials</div>
+            <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Ready-to-print files for your physical store</div>
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg3);border-radius:var(--radius-sm)">
+                <span style="font-size:13px">Counter tent card (A5)</span>
+                <button class="btn btn-ghost btn-sm" onclick="notify('Downloading PDF...','📄')">Download PDF</button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg3);border-radius:var(--radius-sm)">
+                <span style="font-size:13px">QR poster (A4)</span>
+                <button class="btn btn-ghost btn-sm" onclick="notify('Downloading PDF...','📄')">Download PDF</button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg3);border-radius:var(--radius-sm)">
+                <span style="font-size:13px">WhatsApp status image</span>
+                <button class="btn btn-ghost btn-sm" onclick="notify('Downloading PNG...','🖼')">Download PNG</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="section-title" style="margin-bottom:4px">WhatsApp gifting flow</div>
+            <div style="font-size:12px;color:var(--text3);margin-bottom:16px">How a customer buys and sends a gift card via WhatsApp</div>
+            <div class="wa-container">
+              <div class="wa-topbar">
+                <div class="wa-avatar">S</div>
+                <div><div class="wa-name">Sara</div><div class="wa-status">sending a gift to Nour</div></div>
+              </div>
+              <div class="wa-msgs">
+                <div class="wa-bubble-out" style="font-size:11px">I want to send Nour a gift card from Karim's Café 🎁</div>
+                <div class="wa-bubble-in" style="font-size:11px;background:#162535">
+                  <b>Karim's Café Gift Cards</b><br>Pick a value and send instantly:
+                </div>
+                <div class="wa-card-msg" style="max-width:95%">
+                  <div class="wa-card-header" style="background:#6c63ff;padding:12px 14px">
+                    <div style="font-size:9px;color:rgba(255,255,255,0.7);font-weight:600;letter-spacing:.05em">KARIM'S CAFÉ</div>
+                    <div style="font-size:13px;color:#fff;font-weight:600">Café experience</div>
+                    <div style="display:flex;gap:6px;margin-top:8px">
+                      <div style="background:rgba(255,255,255,0.15);border-radius:4px;padding:4px 10px;font-size:11px;color:#fff;cursor:pointer">EGP 50</div>
+                      <div style="background:rgba(255,255,255,0.3);border-radius:4px;padding:4px 10px;font-size:11px;color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,0.5)">EGP 100 ✓</div>
+                      <div style="background:rgba(255,255,255,0.15);border-radius:4px;padding:4px 10px;font-size:11px;color:#fff;cursor:pointer">EGP 200</div>
+                    </div>
+                  </div>
+                  <div style="padding:10px 14px;font-size:11px;color:var(--text2)">
+                    Add a message (optional):
+                    <div style="background:var(--bg3);border-radius:4px;padding:6px;margin-top:4px;color:var(--text);font-size:11px">"Happy birthday Nour! ☕"</div>
+                  </div>
+                  <div style="padding:0 14px 12px">
+                    <div style="background:#25D366;border-radius:6px;padding:8px;text-align:center;font-size:12px;color:#fff;font-weight:500;cursor:pointer" onclick="notify('Payment link sent via WhatsApp','✓')">Pay EGP 100 via InstaPay →</div>
+                  </div>
+                </div>
+                <div class="wa-bubble-in" style="font-size:11px;background:#0d3a25;border:1px solid rgba(37,211,102,0.2)">
+                  ✅ <b>Payment confirmed!</b><br>Gift card sent to Nour on WhatsApp.<br><span style="color:var(--teal)">She'll receive it in seconds.</span>
+                </div>
+                <div class="wa-time" style="align-self:flex-start">Just now · ✓✓</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== CARDS PAGE ===== -->
+    <div class="page" id="page-cards">
+      <div class="section-header">
+        <div class="section-title">My gift cards</div>
+        <button class="btn btn-primary btn-sm" onclick="nav('create',null)">+ Create new card</button>
+      </div>
+      <div class="grid-3">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="gc-preview" style="background:#6c63ff;color:#fff;border-radius:0;min-height:140px">
+            <div class="deco"></div><div class="deco2"></div>
+            <div><div class="gc-preview-brand" style="font-size:9px">KARIM'S CAFÉ</div><div class="gc-preview-name" style="font-size:16px">Café experience</div></div>
+            <div><div class="gc-preview-amount" style="font-size:24px">EGP 100–200</div></div>
+          </div>
+          <div style="padding:14px 16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span class="pill pill-green">Live</span>
+              <span style="font-size:12px;color:var(--text3)">38 sold</span>
+            </div>
+            <div class="balance-bar"><div class="balance-fill" style="width:74%;background:#6c63ff"></div></div>
+            <div style="font-size:10px;color:var(--text3);margin-top:4px;margin-bottom:12px">74% redeemed</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost btn-sm" onclick="notify('Card editor opening...','✏️')">Edit</button>
+              <button class="btn btn-ghost btn-sm" onclick="notify('Card link copied!','✓')">Copy link</button>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden">
+          <div class="gc-preview" style="background:#2e9c6a;color:#fff;border-radius:0;min-height:140px">
+            <div class="deco"></div><div class="deco2"></div>
+            <div><div class="gc-preview-brand" style="font-size:9px">KARIM'S CAFÉ</div><div class="gc-preview-name" style="font-size:16px">Ramadan special</div></div>
+            <div><div class="gc-preview-amount" style="font-size:24px">EGP 150–300</div></div>
+          </div>
+          <div style="padding:14px 16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <span class="pill pill-green">Live</span>
+              <span style="font-size:12px;color:var(--text3)">25 sold</span>
+            </div>
+            <div class="balance-bar"><div class="balance-fill" style="width:64%;background:#2e9c6a"></div></div>
+            <div style="font-size:10px;color:var(--text3);margin-top:4px;margin-bottom:12px">64% redeemed</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost btn-sm" onclick="notify('Card editor opening...','✏️')">Edit</button>
+              <button class="btn btn-ghost btn-sm" onclick="notify('Card link copied!','✓')">Copy link</button>
+            </div>
+          </div>
+        </div>
+        <div style="border:1px dashed var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;min-height:200px;cursor:pointer;background:var(--bg2)" onclick="nav('create',null)">
+          <div style="text-align:center">
+            <div style="font-size:32px;opacity:0.3;margin-bottom:8px">+</div>
+            <div style="font-size:13px;color:var(--text3)">New gift card</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">
+  <span class="notif-icon" id="notif-icon">✓</span>
+  <span id="notif-msg">Done</span>
+</div>
+
+<script>
+let selectedColor = '#6c63ff';
+let createStepNum = 1;
+
+function startOnboarding() {
+  document.getElementById('landing-screen').classList.add('hidden');
+  document.getElementById('onboarding-overlay').classList.remove('hidden');
+}
+
+function obStep(n) {
+  [1,2,3].forEach(i => document.getElementById(`ob-step-${i}`).classList.add('hidden'));
+  document.getElementById(`ob-step-${n}`).classList.remove('hidden');
+  if (n === 2) {
+    const name = document.getElementById('ob-bizname').value.toUpperCase();
+    document.getElementById('ob-prev-brand').textContent = name;
+    document.getElementById('ob-prev-name').textContent = 'Gift experience';
+    document.getElementById('sb-bizname').textContent = document.getElementById('ob-bizname').value;
+  }
+}
+
+function pickColor(el) {
+  document.querySelectorAll('#ob-colors .swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedColor = el.dataset.color;
+  document.getElementById('ob-preview').style.background = selectedColor;
+}
+
+function pickCardColor(el) {
+  document.querySelectorAll('#c-colors .swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedColor = el.dataset.color;
+  document.getElementById('card-preview').style.background = selectedColor;
+  document.querySelector('.wa-card-header').style.background = selectedColor;
+}
+
+function launchDashboard() {
+  document.getElementById('onboarding-overlay').classList.add('hidden');
+  document.getElementById('main-app').classList.remove('hidden');
+  notify('Welcome to Hedaya! Your store is live 🎉', '🎁');
+}
+
+function nav(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = { dashboard:'Dashboard', cards:'My gift cards', create:'Create gift card', redeem:'Redeem', sales:'Sales & analytics', payouts:'Payouts', share:'Share & promote' };
+  document.getElementById('page-title').textContent = titles[page] || page;
+  if (!el) document.querySelectorAll('.nav-item').forEach(n => { if (n.textContent.toLowerCase().includes(page)) n.classList.add('active'); });
+}
+
+function updatePreview() {
+  const name = document.getElementById('c-name')?.value || '';
+  const msg = document.getElementById('c-msg')?.value || '';
+  const validity = document.getElementById('c-validity')?.value || '12 months';
+  if (document.getElementById('prev-name')) document.getElementById('prev-name').textContent = name;
+  if (document.getElementById('prev-msg')) document.getElementById('prev-msg').textContent = msg;
+  if (document.getElementById('prev-validity')) document.getElementById('prev-validity').textContent = `Valid ${validity} from purchase`;
+  if (document.getElementById('wa-prev-name')) document.getElementById('wa-prev-name').textContent = name;
+}
+
+function setPricingType(type) {
+  if (type === 'fixed') {
+    document.getElementById('fixed-pricing').classList.remove('hidden');
+    document.getElementById('custom-pricing').classList.add('hidden');
+    document.getElementById('pt-fixed').classList.remove('btn-ghost');
+    document.getElementById('pt-fixed').classList.add('btn-primary');
+    document.getElementById('pt-custom').classList.remove('btn-primary');
+    document.getElementById('pt-custom').classList.add('btn-ghost');
+  } else {
+    document.getElementById('fixed-pricing').classList.add('hidden');
+    document.getElementById('custom-pricing').classList.remove('hidden');
+    document.getElementById('pt-custom').classList.remove('btn-ghost');
+    document.getElementById('pt-custom').classList.add('btn-primary');
+    document.getElementById('pt-fixed').classList.remove('btn-primary');
+    document.getElementById('pt-fixed').classList.add('btn-ghost');
+  }
+}
+
+function toggleDenom(el) {
+  el.classList.toggle('selected');
+}
+
+function createStep(n) {
+  document.getElementById('create-step-1').classList.add('hidden');
+  document.getElementById('create-step-2').classList.add('hidden');
+  document.getElementById(`create-step-${n}`).classList.remove('hidden');
+  createStepNum = n;
+  const nums = [document.getElementById('cs1'), document.getElementById('cs2'), document.getElementById('cs3')];
+  nums.forEach((el, i) => {
+    if (i + 1 < n) { el.textContent = '✓'; el.style.borderColor = 'var(--teal)'; el.style.color = 'var(--teal)'; el.style.background = 'var(--teal-dim)'; }
+    else if (i + 1 === n) { el.style.borderColor = 'var(--accent)'; el.style.color = 'var(--accent)'; el.style.background = 'var(--accent-dim)'; }
+    else { el.style.borderColor = ''; el.style.color = ''; el.style.background = ''; }
+  });
+}
+
+function publishCard() {
+  notify('Card published! hedaya.app/karimsacafe is live 🎉', '✓');
+  setTimeout(() => nav('cards', null), 1200);
+}
+
+function switchTab(showId, hideId, activeEl, inactiveEl) {
+  document.getElementById(showId).classList.remove('hidden');
+  document.getElementById(hideId).classList.add('hidden');
+  activeEl.classList.add('active');
+  inactiveEl.classList.remove('active');
+}
+
+function validateCode() {
+  const code = document.getElementById('redeem-code').value.trim();
+  if (!code) { notify('Please enter a gift card code', '⚠️'); return; }
+  document.getElementById('redeem-result').classList.remove('hidden');
+}
+
+function simulateScan() {
+  document.getElementById('redeem-code').value = 'KRMX · 4820 · 91CF';
+  switchTab('code-tab', 'qr-tab', document.querySelectorAll('.tab')[0], document.querySelectorAll('.tab')[1]);
+  setTimeout(validateCode, 300);
+}
+
+function updateRedeemPreview() {
+  const amt = parseFloat(document.getElementById('redeem-amount').value) || 0;
+  const rem = Math.max(0, 100 - amt);
+  const el = document.getElementById('redeem-remaining');
+  if (rem === 0) el.textContent = 'Remaining after redemption: EGP 0 (card fully used)';
+  else el.textContent = `Remaining after redemption: EGP ${rem.toFixed(0)} (stays on card)`;
+  document.querySelector('.balance-fill').style.width = Math.min(100, (amt / 100) * 100) + '%';
+}
+
+function confirmRedeem() {
+  document.getElementById('redeem-result').classList.add('hidden');
+  document.getElementById('redeem-success').classList.remove('hidden');
+}
+
+function cancelRedeem() {
+  document.getElementById('redeem-result').classList.add('hidden');
+}
+
+function resetRedeem() {
+  document.getElementById('redeem-success').classList.add('hidden');
+  document.getElementById('redeem-code').value = '';
+}
+
+function notify(msg, icon = '✓') {
+  const el = document.getElementById('notif');
+  document.getElementById('notif-msg').textContent = msg;
+  document.getElementById('notif-icon').textContent = icon;
+  el.classList.add('show');
+  clearTimeout(window._notifTimer);
+  window._notifTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
